@@ -13,6 +13,9 @@ VALUES
 ('Gestion de Projet','Cours sur la gestion de projet'),
 ('Photographie','Cours sur la photographie');
 
+
+
+
 INSERT INTO courses (titre, description, formateur, niveau, langue, duree, prix, rating, enrolled, status, publication_date, category_id)
 VALUES
 ('HTML', 'Cours complet sur le langage HTML', 'Bouchra Eddif', 'debutant', 'fr', 8, 0, 4.5, 100, 'publie', '2023-01-01', 1),
@@ -42,3 +45,92 @@ VALUES
 ('Kotlin Android', 'Développer des applications Android avec Kotlin', 'Mehdi Tazi', 'avance', 'fr', 30, 250, 4.9, 190, 'publie', '2025-12-10', 6),
 ('Laravel', 'Créer des applications web avec le framework Laravel', 'Ahmed Benali', 'intermediaire', 'fr', 28, 220, 4.7, 145, 'publie', '2025-12-15', 1),
 ('Analyse de données avec Python', 'Analyser et visualiser des données avec Python', 'Sara Amrani', 'avance', 'ar', 32, 180, 4.6, 110, 'publie', '2026-01-10', 2);
+
+
+SET NAMES utf8mb4;
+USE skillnest;
+
+-- =====================================
+-- 1. USERS : 1 ADMIN + 8 APPRENANTS
+-- =====================================
+
+INSERT INTO users (nom, email, mot_de_passe, role)
+VALUES
+('Admin SkillNest', 'admin@skillnest.com', '$2y$10$92IXUNpkjO0Q5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin');
+
+INSERT INTO users (nom, email, mot_de_passe)
+VALUES
+('Youssef Benali', 'youssef@skillnest.com', '$2y$10$92IXUNpkjO0Q5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi'),
+('Salma El Idrissi', 'salma@skillnest.com', '$2y$10$92IXUNpkjO0Q5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi'),
+('Mehdi Alaoui', 'mehdi@skillnest.com', '$2y$10$92IXUNpkjO0Q5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi'),
+('Imane Tazi', 'imane@skillnest.com', '$2y$10$92IXUNpkjO0Q5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi'),
+('Othmane Mansouri', 'othmane@skillnest.com', '$2y$10$92IXUNpkjO0Q5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi'),
+('Kenza Berrada', 'kenza@skillnest.com', '$2y$10$92IXUNpkjO0Q5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi'),
+('Anas Chraibi', 'anas@skillnest.com', '$2y$10$92IXUNpkjO0Q5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi'),
+('Hajar Fassi', 'hajar@skillnest.com', '$2y$10$92IXUNpkjO0Q5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi');
+
+
+-- =====================================
+-- 2. LESSONS : 6 COURS × 3 LEÇONS
+-- =====================================
+
+INSERT INTO lessons (course_id, title, position, duration_minutes)
+VALUES
+(1, 'Introduction au HTML', 1, 20),
+(1, 'Les balises HTML', 2, 30),
+(1, 'Les formulaires HTML', 3, 25),
+
+(2, 'Introduction au CSS', 1, 20),
+(2, 'Les sélecteurs CSS', 2, 30),
+(2, 'Flexbox et Grid', 3, 40),
+
+(3, 'Introduction JavaScript', 1, 25),
+(3, 'Variables et conditions', 2, 35),
+(3, 'Fonctions JavaScript', 3, 30),
+
+(4, 'Introduction PHP', 1, 20),
+(4, 'Variables et tableaux PHP', 2, 35),
+(4, 'Fonctions PHP', 3, 30),
+
+(6, 'Introduction Python', 1, 25),
+(6, 'Pandas et NumPy', 2, 40),
+(6, 'Analyse de données', 3, 45),
+
+(7, 'Introduction SQL', 1, 20),
+(7, 'Les jointures SQL', 2, 35),
+(7, 'Agrégations SQL', 3, 30);
+
+
+-- =====================================
+-- 3. ENROLLMENTS : 20 INSCRIPTIONS
+-- =====================================
+
+INSERT INTO enrollments (user_id, course_id)
+VALUES
+(2, 1),
+
+(3, 2),
+
+(4, 1),
+(4, 2),
+(4, 3),
+
+(5, 2),
+(5, 3),
+(5, 4),
+
+(6, 1),
+(6, 4),
+(6, 6),
+
+(7, 3),
+(7, 6),
+(7, 7),
+
+(8, 1),
+(8, 2),
+(8, 7),
+
+(9, 4),
+(9, 6),
+(9, 7);
