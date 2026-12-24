@@ -1,2 +1,8 @@
 <?php
-echo "SkillNest V2 is running!";
+
+
+
+
+require_once './config/database.php';
+
+echo "Connexion à la base de données réussie !";
