@@ -1,156 +1,240 @@
-# SkillNest — Gestion de catalogue de cours en ligne
-
-
-
+# SkillNest V2 — Plateforme de formation en ligne
 
 ## 1. Présentation du projet
 
-SkillNest est une base de données relationnelle destinée à la gestion d'un catalogue de formations en ligne.
+**SkillNest** est une plateforme de formation en ligne qui permet aux utilisateurs de consulter un catalogue de cours, de découvrir leur programme et de s'inscrire aux formations.
 
-Elle permet de gérer :
-- Les catégories de formation.
-- Les cours et leurs informations.
-- Les formateurs.
-- Les niveaux et les langues.
-- Les prix, les notes et le nombre d'inscrits.
-- Le statut et la date de publication des cours.
+La version V2 étend la version V1 en ajoutant la gestion des utilisateurs, des leçons et des inscriptions.
 
+### Objectifs
 
-
+- Consulter les cours publiés.
+- Filtrer les cours par catégorie.
+- Consulter les détails et le programme d'un cours.
+- Créer un compte apprenant.
+- Gérer les inscriptions aux formations.
+- Permettre à l'administrateur de gérer les cours.
 
 ## 2. Technologies utilisées
 
-- **SGBD :** MySQL 8.4
-- **Conteneurisation :** Docker
-- **Langage :** SQL
-- **Environnement :** Terminal Linux
-- **Versioning :** Git et GitHub
+| Technologie | Utilisation |
+|---|---|
+| HTML5 | Structure des pages |
+| CSS3 | Mise en forme |
+| PHP 8.3 | Logique côté serveur |
+| MySQL 8.4 | Gestion de la base de données |
+| PDO | Connexion PHP à MySQL |
+| Docker | Conteneurisation |
+| Docker Compose | Lancement des services |
+| Git / GitHub | Gestion de versions |
 
+## 3. Architecture du projet
 
+```text
+SkillNest/
+├── Dockerfile
+├── docker-compose.yml
+├── README.md
+├── sql/
+│   ├── schema.sql
+│   ├── seed.sql
+│   ├── queries.sql
+│   └── errors.sql
+├── docs/
+│   ├── erd.png
+│   └── use-case.png
+└── src/
+    ├── config/
+    │   └── database.php
+    ├── includes/
+    ├── index.php
+    ├── course.php
+    ├── register.php
+    └── style.css
+```
 
-## 3. Structure de la base de données
+## 4. Modélisation de la base de données
 
-La base de données s'appelle `skillnest` et contient deux tables.
+La base de données `skillnest` contient cinq tables principales :
 
-### Table `categories`
+- **categories** : stocke les catégories des formations.
+- **courses** : stocke les informations des cours.
+- **users** : stocke les comptes des utilisateurs et leurs rôles.
+- **lessons** : stocke les leçons de chaque cours.
+- **enrollments** : stocke les inscriptions des apprenants aux cours.
 
-| Champ | Type | Description |
-|---|---|---|
-| id | INT | Clé primaire, auto-incrémentée |
-| nom | VARCHAR(40) | Nom unique et obligatoire |
-| description | TEXT | Description de la catégorie |
-| created_at | DATE | Date de création par défaut |
-
-### Table `courses`
-
-| Champ | Type | Description |
-|---|---|---|
-| id | INT | Clé primaire, auto-incrémentée |
-| titre | VARCHAR(60) | Titre du cours |
-| description | TEXT | Description du cours |
-| formateur | VARCHAR(100) | Nom du formateur |
-| niveau | ENUM | debutant, intermediaire, avance |
-| langue | ENUM | fr, ar, en |
-| duree | INT | Durée du cours |
-| prix | DECIMAL(8,2) | Prix en DH |
-| rating | DECIMAL(2,1) | Note entre 0 et 5 |
-| enrolled | INT | Nombre d'inscrits |
-| status | ENUM | brouillon, publie |
-| publication_date | DATE | Date de publication |
-| category_id | INT | Clé étrangère vers categories |
-
-
-
-## 4. Relation entre les tables
-
-La relation entre `categories` et `courses` est de type **1:N** :
+### Relations principales
 
 - Une catégorie peut contenir plusieurs cours.
 - Un cours appartient à une seule catégorie.
+- Un cours peut contenir plusieurs leçons.
+- Un utilisateur peut effectuer plusieurs inscriptions.
+- Un cours peut recevoir plusieurs inscriptions.
+- La relation entre `users` et `courses` est de type N:N, réalisée à travers la table `enrollments`.
 
-La clé étrangère `category_id` garantit cette relation.
+### Diagrammes
 
-## 5. Contraintes SQL
+**Diagramme ERD :**
 
-Les règles métier sont assurées par les contraintes suivantes :
+![ERD](docs/erd.png)
 
-- `PRIMARY KEY` : identifiant unique de chaque enregistrement.
-- `FOREIGN KEY` : relation entre les deux tables.
-- `NOT NULL` : champs obligatoires.
-- `UNIQUE` : éviter les noms de catégories en double.
-- `DEFAULT` : définir des valeurs par défaut.
-- `CHECK` : contrôler les valeurs de durée, prix, note et inscriptions.
-- `ON DELETE RESTRICT` : empêcher la suppression d'une catégorie liée à des cours.
-- `ON UPDATE CASCADE` : mettre à jour automatiquement la clé étrangère si l'identifiant de la catégorie change.
+**Diagramme de cas d'utilisation :**
 
+![Use Case Diagram](docs/use-case.png)
 
+## 5. Installation et lancement avec Docker Compose
 
+### Prérequis
 
-## 6. Configuration Docker et MySQL
+- Docker
+- Docker Compose
+- Git
 
-Le projet utilise un conteneur Docker nommé `skillnest-db`, basé sur l'image `mysql:8.4`.
-
-### Vérifier Docker
-
-```bash
-docker --version
-docker ps
-```
-
-### Démarrer le conteneur
+### Cloner le projet
 
 ```bash
-sudo docker start skillnest-db
+git clone https://github.com/eddif-bouchra/SkillNest_V2.git
+cd SkillNest
 ```
 
-### Se connecter à MySQL
+### Démarrer les services
 
 ```bash
-sudo docker exec -it skillnest-db mysql -u root -p
+docker compose up -d --build
 ```
 
-Après la connexion, saisir le mot de passe configuré pour MySQL.
+Cette commande démarre deux services :
 
-## 7. Exécution des scripts SQL
+- `web` : Apache avec PHP 8.3.
+- `db` : MySQL 8.4.
 
-Les scripts doivent être exécutés dans l'ordre suivant :
-
-### Étape 1 : Création de la base et des tables
+### Vérifier les conteneurs
 
 ```bash
-sudo docker exec -i skillnest-db mysql -u root -proot < schema.sql
+docker compose ps
 ```
 
-### Étape 2 : Insertion des données
+### Vérifier les logs de MySQL
 
 ```bash
-sudo docker exec -i skillnest-db mysql -u root -proot < seed.sql
+docker compose logs db
 ```
 
-### Étape 3 : Manipulation des données (CRUD)
+Attendre que MySQL soit prêt avant d'utiliser l'application.
+
+### Accéder à l'application
+
+Ouvrir dans le navigateur :
+
+http://localhost:8080
+
+### Arrêter les services
 
 ```bash
-sudo docker exec -i skillnest-db mysql -u root -proot < crud.sql
+docker compose stop
 ```
 
-### Étape 4 : Exécution des requêtes de consultation
+Pour les redémarrer :
 
 ```bash
-sudo docker exec -i skillnest-db mysql -u root -proot < queries.sql
+docker compose start
 ```
 
-**Remarque :** Le script `schema.sql` commence par `DROP DATABASE IF EXISTS`. Son exécution supprime et recrée la base de données. Les scripts doivent donc être exécutés dans l'ordre indiqué sur une base vide.
+**Attention :** `docker compose down -v` supprime également le volume de la base de données et donc les données enregistrées.
 
-## 8. Fonctionnalités SQL réalisées
+## 6. Configuration de la connexion PDO
 
-- Création des tables avec DDL.
-- Insertion, modification et suppression avec DML.
-- Consultation et filtrage des cours.
-- Tri avec `ORDER BY` et limitation avec `LIMIT`.
-- Fonctions d'agrégation : `COUNT`, `AVG`, `ROUND`, `MIN`, `MAX`, `SUM`.
-- Regroupement avec `GROUP BY` et filtrage avec `HAVING`.
-- Vérification des contraintes et gestion des erreurs attendues.
+La connexion à MySQL est centralisée dans :
 
-## 9. Auteur
+`src/config/database.php`
 
-Projet réalisé individuellement dans le cadre de la formation YouCode.
+Elle utilise PDO avec :
+
+- `PDO::ERRMODE_EXCEPTION` pour gérer les erreurs.
+- `PDO::FETCH_ASSOC` pour récupérer les résultats sous forme de tableaux associatifs.
+- Le pilote `pdo_mysql` pour communiquer avec MySQL.
+
+Les autres pages utilisent `require_once` pour charger cette connexion sans la recréer.
+
+## 7. Comptes de test
+
+Les comptes de test sont initialisés dans `sql/seed.sql`.
+
+| Rôle | Email |
+|---|---|
+| Administrateur | admin@skillnest.com |
+| Apprenant | À vérifier dans seed.sql |
+
+Les mots de passe doivent être vérifiés avec les comptes réellement initialisés dans la base de données.
+
+Les mots de passe stockés dans MySQL sont des hash, et non des mots de passe en clair.
+
+## 8. Gestion de students_count
+
+Dans la V1, le nombre d'inscrits était enregistré manuellement dans la table `courses`, dans la colonne `enrolled`.
+
+Cette méthode peut provoquer des incohérences, car la valeur enregistrée ne correspond pas nécessairement au nombre réel d'inscriptions.
+
+Dans la V2, les inscriptions sont enregistrées dans la table `enrollments`.
+
+Le nombre réel d'inscrits doit donc être calculé à partir de cette table, par exemple avec `COUNT()` et `LEFT JOIN`.
+
+**Conclusion :** la table `enrollments` devient la source réelle des inscriptions. Le compteur historique de la V1 ne doit pas être considéré comme une donnée fiable.
+
+## 9. Sécurité
+
+Plusieurs mécanismes de sécurité sont utilisés ou prévus dans le projet :
+
+### Validation des formulaires
+
+- Vérification des champs obligatoires.
+- Vérification du format de l'adresse email avec `filter_var()`.
+- Vérification de la longueur minimale du mot de passe.
+
+### Protection des mots de passe
+
+Utilisation de `password_hash()` pour stocker les mots de passe sous forme de hash.
+
+La vérification d'un mot de passe lors de la connexion doit utiliser `password_verify()`.
+
+### Protection contre les injections SQL
+
+Utilisation des requêtes préparées PDO avec `prepare()` et `execute()` afin de séparer les données utilisateur de la requête SQL.
+
+### Protection contre les attaques XSS
+
+Utilisation de `htmlspecialchars()` avant d'afficher les données utilisateur dans le HTML.
+
+### Gestion des erreurs
+
+Les erreurs techniques de connexion à la base de données ne doivent pas être affichées directement à l'utilisateur.
+
+### Tests de sécurité à documenter
+
+- Soumettre le formulaire d'inscription vide.
+- Tester une adresse email invalide.
+- Tester une adresse email déjà utilisée.
+- Vérifier que le mot de passe enregistré est hashé.
+- Tester une saisie contenant des caractères HTML.
+- Tester une valeur SQL malveillante dans un champ.
+- Vérifier qu'un cours non publié n'est pas accessible.
+
+## 10. Fonctionnalités réalisées
+
+- Connexion PHP à MySQL avec PDO.
+- Affichage des cours publiés.
+- Filtrage des cours par catégorie.
+- Consultation des détails d'un cours.
+- Affichage des leçons dans l'ordre.
+- Création du formulaire d'inscription.
+- Validation des données du formulaire.
+
+Les fonctionnalités de connexion, de gestion des sessions, d'inscription aux cours et d'administration sont à compléter ou à valider selon l'état final du projet.
+
+## 11. Auteure
+
+**Bouchra Eddif**
+
+Étudiante à YouCode — Développement Web.
+
+Projet réalisé dans le cadre du Sprint IV.
